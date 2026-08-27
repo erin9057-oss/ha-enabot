@@ -265,7 +265,7 @@ PANEL_PID=$!
 # MCP server for AI agents (opt-in): only started when the 'mcp' option is ON, so it costs nothing
 # when unused. Guarded by the add-on's api_token (Bearer). Non-fatal: if fastmcp isn't available or
 # it fails to start, the add-on keeps working normally.
-EBO_MCP="$(pget mcp false)"
+EBO_MCP="$(pget mcp "${EBO_MCP:-false}")"
 if [ "$EBO_MCP" = "true" ]; then
   export EBO_MCP_PORT="${EBO_MCP_PORT:-8100}"
   if python -c 'import fastmcp' 2>/dev/null; then

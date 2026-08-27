@@ -4,28 +4,24 @@
 # this container's RTSP + API. See STANDALONE.md.
 services:
   ebo-engine:
-    image: ghcr.io/playcolors-co/ebo-engine:latest
-    # No public image yet / want to build from source? clone this repo and use:
-    # build: ./ebo
+    # Build the pinned checkout so the MCP extension in ebo/ebo_mcp.py is the
+    # code that actually runs. Do not fall back to the published image here.
+    build: ./ebo
     platform: linux/amd64          # required: the Agora SDK is x86_64 only
     container_name: ebo-engine
     restart: unless-stopped
     ports:
       - "8554:8554"                # RTSP video (robot 1); 8555-8557 for more robots
       - "8098:8098"                # data API for the HA integration (token-guarded)
+      - "8100:8100"                # Streamable HTTP MCP (bearer-token guarded)
     volumes:
       - ./data:/data               # persists options + api_token
       # Mount your Home Assistant config dir so the engine installs its integration into
       # custom_components/ebo for you (then restart HA once, and Add Integration → EBO → manual).
       # - /path/to/homeassistant/config:/homeassistant
     environment:
-      # --- your Enabot account (like the EBO HOME app) ---
-      EBO_EMAIL: "you@example.com"
-      EBO_PASSWORD: "your-password"
-      # --- the two app crypto keys (constants from the EBO HOME app — not shipped) ---
-      EBO_PAYLOAD_KEY: "your-payload-key"
-      EBO_SIGN_KEY: "your-sign-key"
-      # --- API token you choose (used by the HA integration's manual step) ---
-      EBO_API_TOKEN: "change-me-to-a-long-random-string"
-      # your HA/host LAN IP, so the RTSP camera URL is correct (no Supervisor to auto-detect it)
-      EBO_HOST_IP: "192.168.1.50"
+      # Credentials and the generated API token are written to data/options.json
+      # by runtime/prepare-ebo-env.sh. Keep the control endpoint opt-in.
+      EBO_MCP: "true"
+      EBO_API_PORT: "8098"
+      EBO_MCP_PORT: "8100"

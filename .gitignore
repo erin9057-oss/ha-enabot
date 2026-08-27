@@ -2,3 +2,12 @@ __pycache__/
 *.pyc
 .env
 secrets.env
+# The MCP extension installer leaves a timestamped rollback copy beside the
+# active module. Keep rollback artifacts local; the complete pre-migration
+# snapshot is stored outside this checkout.
+ebo/ebo_mcp.py.backup-*
+
+# Runtime-only credentials and robot media/state.
+runtime/ebo.env
+data/*
+!data/.gitkeep
